@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品リサーチHQ - 楽天アフィリエイト支援ツール</title>
+<style>
+:root{
+  --accent:#bf0000; --accent2:#8a0000; --bg:#f6f5f3; --card:#fff; --text:#2b2b2b;
+  --sub:#7a7a7a; --line:#e6e2dc; --ok:#1a7f4b; --warn:#c77700;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px 0;position:sticky;top:0;z-index:50}
+header h1{font-size:18px;display:flex;align-items:center;gap:8px}
+header h1 .logo{color:var(--accent)}
+nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto}
+nav button{border:none;background:none;padding:10px 14px;font-size:13px;cursor:pointer;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+section.tab{display:none}
+section.tab.active{display:block}
+.banner{background:#fff4e5;border:1px solid #f0d9b5;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px}
+.banner a{color:var(--accent);cursor:pointer;font-weight:700}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;color:#555}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=text],input[type=password],select,textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--text)}
+input:focus,textarea:focus,select:focus{outline:2px solid #e9b8b8}
+.btn{border:none;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:#fff;color:#444;border:1px solid var(--line);font-weight:600}
+.btn.ghost:hover{background:#f2efe9}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card .imgwrap{aspect-ratio:1;background:#fafafa;display:flex;align-items:center;justify-content:center;position:relative}
+.card img{width:100%;height:100%;object-fit:contain}
+.rankbadge{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;border-radius:6px;padding:3px 8px}
+.rankbadge.top3{background:#c9a227}
+.card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.iname{font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:16px;font-weight:800;color:var(--accent)}
+.meta{font-size:11.5px;color:var(--sub)}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.status{font-size:13px;color:var(--sub);margin:10px 0}
+.status.err{color:var(--accent)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:15px;margin-bottom:12px}
+.panel h3{font-size:13.5px;margin:14px 0 8px}
+.formrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.formrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:600}
+.help{font-size:12.5px;color:var(--sub);line-height:1.7}
+.help a{color:var(--accent)}
+.linkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.linkcard{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:#fff;cursor:pointer;display:block;text-decoration:none;color:var(--text)}
+.linkcard:hover{border-color:#c9a3a3;background:#fffafa}
+.linkcard .site{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.05em}
+.linkcard .title{font-size:13.5px;font-weight:700;margin-top:3px}
+.infcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.infhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.infhead .nm{font-weight:800;font-size:15px}
+.infhead .memo{color:var(--sub);font-size:12px}
+.snsbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.snsbtn{border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;text-decoration:none;color:#333}
+.snsbtn:hover{background:#f4f1eb}
+.videorow{display:flex;gap:12px;border-top:1px solid var(--line);padding:11px 0;align-items:flex-start}
+.videorow img{width:120px;border-radius:8px;flex-shrink:0}
+.videorow .vt{font-size:13px;font-weight:600;line-height:1.5}
+.videorow .vd{font-size:11.5px;color:var(--sub);margin:3px 0 7px}
+.candbox{background:#faf8f4;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px}
+.candrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.candrow:last-child{border-bottom:none}
+.sitetag{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 6px;background:#eee;color:#555}
+.sitetag.rk{background:#fbe3e3;color:var(--accent)}
+.postcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.postcard textarea{width:100%;min-height:150px;resize:vertical;line-height:1.7}
+.postmeta{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12px;color:var(--sub)}
+.postmeta .over{color:var(--accent);font-weight:800}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+.empty{color:var(--sub);font-size:13px;padding:20px;text-align:center}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo">◆</span>商品リサーチHQ <span style="font-size:11px;color:var(--sub);font-weight:400">楽天アフィリエイト支援ツール</span></h1>
+  <nav id="nav">
+    <button data-tab="ranking" class="active">楽天ランキング</button>
+    <button data-tab="search">楽天検索</button>
+    <button data-tab="other">他サイト発掘</button>
+    <button data-tab="inf">インフルエンサー</button>
+    <button data-tab="draft">紹介文メーカー</button>
+    <button data-tab="saved">ネタ帳</button>
+    <button data-tab="settings">設定</button>
+  </nav>
+</header>
+<main>
+<div id="apiBanner" class="banner" style="display:none">⚠️ まず<a onclick="showTab('settings')">設定タブ</a>で楽天の「アプリケーションID」と「アクセスキー」を登録してください(2026年新仕様では両方必須です)。</div>
+
+<!-- ===== 楽天ランキング ===== -->
+<section class="tab active" id="tab-ranking">
+  <div class="toolbar"><div class="chips" id="genreChips"></div></div>
+  <div class="status" id="rankingStatus"></div>
+  <div class="grid" id="rankingGrid"></div>
+</section>
+
+<!-- ===== 楽天検索 ===== -->
+<section class="tab" id="tab-search">
+  <div class="toolbar">
+    <input type="text" id="searchKw" placeholder="キーワード(例: 木製 サイドテーブル)" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')doSearch()">
+    <select id="searchSort">
+      <option value="standard">人気順(標準)</option>
+      <option value="-reviewCount">レビュー件数順</option>
+      <option value="-reviewAverage">レビュー評価順</option>
+      <option value="-affiliateRate">報酬率が高い順</option>
+      <option value="+itemPrice">価格が安い順</option>
+      <option value="-itemPrice">価格が高い順</option>
+    </select>
+    <select id="searchGenre"></select>
+    <button class="btn" onclick="doSearch()">検索</button>
+  </div>
+  <div class="status" id="searchStatus"></div>
+  <div class="grid" id="searchGrid"></div>
+</section>
+
+<!-- ===== 他サイト発掘 ===== -->
+<section class="tab" id="tab-other">
+  <div class="panel">
+    <h2>① 他サイトのランキングを見る</h2>
+    <p class="help" style="margin-bottom:10px">各サイトのランキングを新しいタブで開きます(Amazon・ZOZOは規約上自動取得ができないため、目視でチェック→下の②で楽天から探す流れです)。</p>
+    <div class="linkgrid">
+      <a class="linkcard" href="https://ranking.rakuten.co.jp/realtime/" target="_blank"><div class="site">RAKUTEN</div><div class="title">楽天 リアルタイムランキング</div></a>
+      <a class="linkcard" href="https://ranking.rakuten.co.jp/daily/" target="_blank"><div class="site">RAKUTEN</div><div class="title">楽天 デイリーランキング</div></a>
+      <a class="linkcard" href="https://www.amazon.co.jp/gp/bestsellers" target="_blank"><div class="site">AMAZON</div><div class="title">売れ筋ランキング(総合)</div></a>
+      <a class="linkcard" href="https://www.amazon.co.jp/gp/bestsellers/kitchen" target="_blank"><div class="site">AMAZON</div><div class="title">ホーム&キッチン 売れ筋</div></a>
+      <a class="linkcard" href="https://www.amazon.co.jp/gp/bestsellers/fashion" target="_blank"><div class="site">AMAZON</div><div class="title">ファッション 売れ筋</div></a>
+      <a class="linkcard" href="https://www.amazon.co.jp/gp/bestsellers/home" target="_blank"><div class="site">AMAZON</div><div class="title">ホーム(インテリア) 売れ筋</div></a>
+      <a class="linkcard" href="https://zozo.jp/ranking/" target="_blank"><div class="site">ZOZOTOWN</div><div class="title">ZOZO 人気ランキング</div></a>
+      <a class="linkcard" href="https://zozo.jp/sale/" target="_blank"><div class="site">ZOZOTOWN</div><div class="title">ZOZO セール</div></a>
+      <a class="linkcard" href="https://shopping.yahoo.co.jp/ranking/" target="_blank"><div class="site">YAHOO!</div><div class="title">Yahoo!ショッピング ランキング</div></a>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>② 見つけた商品を楽天から探す(類似商品検索)</h2>
+    <p class="help" style="margin-bottom:10px">他サイトで見つけた商品名を貼り付けてください。「送料無料」「【】内の文言」などのノイズを自動除去して楽天を検索します。</p>
+    <div class="toolbar">
+      <input type="text" id="simKw" placeholder="例: 【新色追加】北欧風 フロアランプ 3段階調光 木製" style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter')doSimilar()">
+      <button class="btn" onclick="doSimilar()">楽天で類似検索</button>
+    </div>
+    <div class="status" id="simStatus"></div>
+    <div class="grid" id="simGrid"></div>
+  </div>
+</section>
+
+<!-- ===== インフルエンサー ===== -->
+<section class="tab" id="tab-inf">
+  <div class="panel">
+    <h2>インフルエンサーを登録</h2>
+    <p class="help" style="margin-bottom:10px">各SNSはユーザー名(@なしでOK)を入力。YouTubeはハンドル(@名前)またはチャンネルURLでOK。使う欄だけ入力してください。</p>
+    <div class="formrow">
+      <label>名前 *<input type="text" id="if_name" placeholder="例: ○○さん"></label>
+      <label>メモ<input type="text" id="if_memo" placeholder="例: 韓国系インテリア/伸びしろ有"></label>
+    </div>
+    <div class="formrow">
+      <label>Instagram<input type="text" id="if_ig" placeholder="username"></label>
+      <label>X<input type="text" id="if_x" placeholder="username"></label>
+      <label>TikTok<input type="text" id="if_tt" placeholder="username"></label>
+      <label>YouTube<input type="text" id="if_yt" placeholder="@handle または URL"></label>
+      <label>Threads<input type="text" id="if_th" placeholder="username"></label>
+    </div>
+    <button class="btn" onclick="addInf()">追加する</button>
+  </div>
+  <div id="infList"></div>
+</section>
+
+<!-- ===== 紹介文メーカー ===== -->
+<section class="tab" id="tab-draft">
+  <div class="panel">
+    <h2>投稿文を生成(人気商品紹介アカウントの型を再現)</h2>
+    <div class="formrow">
+      <label>商品名(短く言い換え推奨)<input type="text" id="d_name" style="width:320px" placeholder="例: 3段階調光の木製フロアランプ"></label>
+      <label>カテゴリ<input type="text" id="d_cat" placeholder="例: 照明 / ワンピース" value="インテリア"></label>
+      <label>価格(円)<input type="text" id="d_price" placeholder="例: 4980"></label>
+    </div>
+    <div class="formrow">
+      <label style="flex:1;min-width:260px">推しポイント(1行に1つ・最大3つ)<textarea id="d_points" rows="3" placeholder="リモコン付きで寝たまま消せる&#10;組み立て5分&#10;レビュー4.5&#9733;"></textarea></label>
+      <label style="flex:1;min-width:260px">商品リンク(アフィリエイトURL)<textarea id="d_url" rows="2" placeholder="https://..."></textarea></label>
+    </div>
+    <div class="formrow">
+      <label style="flex:1">ハッシュタグ<input type="text" id="d_tags" style="width:100%" value="#楽天お買い物マラソン #楽天room #楽天購入品"></label>
+    </div>
+    <button class="btn" onclick="genPosts()">5パターン生成</button>
+    <p class="help" style="margin-top:8px">※ 文字数はXの仕様(全角2/半角1・URLは一律23)で計算。280以内でないと投稿できません。</p>
+  </div>
+  <div id="postResults"></div>
+</section>
+
+<!-- ===== ネタ帳 ===== -->
+<section class="tab" id="tab-saved">
+  <p class="help" style="margin-bottom:12px">各商品カードの「＋ネタ帳」で保存した商品の一覧です。投稿する商品をここからピックアップできます。</p>
+  <div class="grid" id="savedGrid"></div>
+  <div class="empty" id="savedEmpty">まだ保存された商品はありません。</div>
+</section>
+
+<!-- ===== 設定 ===== -->
+<section class="tab" id="tab-settings">
+  <div class="panel">
+    <h2>APIキー設定(このブラウザ内にのみ保存されます)</h2>
+    <div class="formrow">
+      <label style="width:340px">楽天アプリケーションID(必須)<input type="password" id="cfg_appId" placeholder="a1b2c3-... 形式"></label>
+      <label style="width:340px">楽天アクセスキー(必須)<input type="password" id="cfg_accessKey" placeholder="アプリIDと一緒に発行されます"></label>
+      <label style="width:340px">楽天アフィリエイトID(推奨)<input type="password" id="cfg_affId" placeholder="xxxx.xxxx.xxxx"></label>
+      <label style="width:340px">YouTube APIキー(YouTube機能を使う場合)<input type="password" id="cfg_ytKey" placeholder="AIza..."></label>
+    </div>
+    <button class="btn" onclick="saveCfg()">保存</button>
+    <button class="btn ghost" onclick="connTest()">🔍 接続テスト</button>
+    <h3>接続テストの見方</h3>
+    <p class="help">
+      「接続テスト」を押すと新しいタブで楽天APIの生の応答が表示されます。<br>
+      ・商品データ(itemNameなど)が表示された → 認証OK。それでもツールが動かない場合はその旨を報告してください。<br>
+      ・<b>CLIENT_IP_NOT_ALLOWED</b> → IPアドレスが未登録。<a href="https://ifconfig.me" target="_blank">ifconfig.me</a>と<a href="https://ipv4.icanhazip.com" target="_blank">ipv4.icanhazip.com</a>の<b>両方</b>を開き、表示されたアドレスを両方とも楽天のアプリ設定「許可されたIPアドレス」に追加(回線によってIPv6で接続されるため両方必要な場合があります)。<br>
+      ・<b>REFERRER</b>を含むエラー → アプリタイプが「Webアプリケーション」になっています。「API/バックエンドサービス」タイプで登録し直してください。<br>
+      ・<b>applicationId/accessKey関連のエラー</b> → IDまたはキーのコピーミス。前後の空白に注意。
+    </p>
+    <h3>取得方法(2026年新仕様)</h3>
+    <p class="help">
+      <b>楽天アプリケーションID + アクセスキー</b>:<a href="https://webservice.rakuten.co.jp/app/list" target="_blank">楽天ウェブサービスのアプリ一覧</a>→新規登録。重要な設定は3つ:
+      ①アプリケーションタイプ=<b>「API/バックエンドサービス」</b>を選ぶ(「Webアプリケーション」だとこのツールから使えません)
+      ②<b>許可されたIPアドレス</b>=自宅回線のグローバルIP(<a href="https://ifconfig.me" target="_blank">ifconfig.me</a>を開くと表示されます)
+      ③APIアクセススコープ=楽天市場API。
+      登録後に表示される「アプリケーションID」と「アクセスキー」の<b>両方</b>を上に入力してください。
+      ※自宅のIPはたまに変わります。突然「IPアドレスが未許可」エラーが出たら楽天の画面でIPを更新すれば即時直ります。※新形式アプリは有効期限1年。期限前に楽天の管理画面で延長ボタンを押してください。<br>
+      <b>楽天アフィリエイトID</b>:<a href="https://affiliate.rakuten.co.jp/" target="_blank">楽天アフィリエイト</a>にログイン→「アフィリエイトID」をコピー。入れると全商品リンクが自動で成果報酬付きURLになります。<br>
+      <b>YouTube APIキー</b>:<a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>→プロジェクト作成→「APIとサービス」→「YouTube Data API v3」を有効化→「認証情報」→「APIキーを作成」。無料枠で十分足ります。
+    </p>
+  </div>
+  <div class="panel">
+    <h2>データ管理</h2>
+    <p class="help" style="margin-bottom:10px">インフルエンサーリストとネタ帳はこのブラウザに保存されています。バックアップや別PCへの移行にお使いください。</p>
+    <button class="btn ghost" onclick="exportData()">データを書き出し(JSON)</button>
+    <button class="btn ghost" onclick="document.getElementById('importFile').click()">データを読み込み</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 基盤 ---------- */
+const $=s=>document.querySelector(s);
+const store={
+  get(k,d){try{const v=localStorage.getItem('prhq_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){localStorage.setItem('prhq_'+k,JSON.stringify(v))}
+};
+let cfg=store.get('cfg',{appId:'',accessKey:'',affId:'',ytKey:''});
+if(!cfg.accessKey)cfg.accessKey='';
+let influencers=store.get('inf',[]);
+let saved=store.get('saved',[]);
+const itemCache=[];
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>toast('コピーしました')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('コピーしました')})}
+function yen(n){return Number(n).toLocaleString('ja-JP')+'円'}
+
+/* ---------- タブ ---------- */
+function showTab(id){
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  $('#tab-'+id).classList.add('active');
+  const btn=document.querySelector('nav button[data-tab="'+id+'"]');if(btn)btn.classList.add('active');
+}
+$('#nav').addEventListener('click',e=>{if(e.target.dataset.tab)showTab(e.target.dataset.tab)});
+
+/* ---------- JSONP(楽天API用・CORS回避) ---------- */
+let _jp=0;
+function jsonp(url){
+  return new Promise((res,rej)=>{
+    const cb='__jp'+(_jp++);
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{cleanup();rej(new Error('タイムアウトしました'))},15000);
+    window[cb]=d=>{clearTimeout(timer);res(d);cleanup()};
+    function cleanup(){delete window[cb];s.remove()}
+    s.onerror=()=>{clearTimeout(timer);cleanup();rej(new Error('通信エラー'))};
+    s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;
+    document.head.appendChild(s);
+  });
+}
+
+/* ---------- 楽天API(2026年新仕様: openapi.rakuten.co.jp + accessKey必須) ---------- */
+const RK='https://openapi.rakuten.co.jp/ichibams/api/';
+function rkQuery(p){
+  p.applicationId=cfg.appId;
+  p.accessKey=cfg.accessKey;
+  if(cfg.affId)p.affiliateId=cfg.affId;
+  p.format='json';p.formatVersion=2;
+  return Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+}
+function rkErrMsg(m){
+  m=String(m);
+  if(m.includes('CLIENT_IP_NOT_ALLOWED'))return 'このPCのIPアドレスが未許可です。楽天ウェブサービスのアプリ設定「許可されたIPアドレス」に現在のIP( https://ifconfig.me で確認)を追加してください(反映は即時)。';
+  if(m.includes('REFERRER'))return 'アプリタイプ「Webアプリケーション」はこのツールでは使えません。「API/バックエンドサービス」タイプで登録し直し、自宅のIPアドレスを許可してください。';
+  if(m.includes('applicationId')||m.includes('access'))return m+' → 設定タブのアプリケーションIDとアクセスキーが正しいか確認してください(両方必須です)。';
+  return m;
+}
+async function rkCall(endpoint,params){
+  if(!cfg.appId)throw new Error('設定タブで楽天アプリケーションIDを登録してください');
+  if(!cfg.accessKey)throw new Error('設定タブで「アクセスキー」も登録してください(2026年の楽天API新仕様で必須になりました。アプリIDと一緒に発行されています)');
+  const url=RK+endpoint+'?'+rkQuery(params);
+  let d;
+  try{
+    const r=await fetch(url);
+    d=await r.json();
+  }catch(e){
+    try{d=await jsonp(url)}catch(e2){throw new Error('楽天APIに接続できません(ネットワークまたはCORS制限)。エラー: '+e2.message)}
+  }
+  if(d.errors)throw new Error(rkErrMsg(d.errors.errorMessage||JSON.stringify(d.errors)));
+  if(d.error)throw new Error(rkErrMsg(d.error_description||d.error));
+  return d;
+}
+
+const GENRES=[
+  ['総合',''],
+  ['レディース服','100371'],
+  ['メンズ服','551177'],
+  ['バッグ・ブランド雑貨','216131'],
+  ['靴','558885'],
+  ['アクセサリー','216129'],
+  ['インテリア・寝具・収納','100804'],
+  ['日用品雑貨・文具','215783'],
+  ['キッチン・食器','558944'],
+  ['家電','562637']
+];
+
+/* ---------- 商品カード描画 ---------- */
+function itemCard(it,opts={}){
+  const idx=itemCache.push(it)-1;
+  const img=(it.mediumImageUrls&&it.mediumImageUrls[0]||'').replace('_ex=128x128','_ex=400x400');
+  const url=it.affiliateUrl||it.itemUrl;
+  const rank=opts.rank?`<div class="rankbadge${opts.rank<=3?' top3':''}">${opts.rank}位</div>`:'';
+  const rev=it.reviewCount?`★${it.reviewAverage} (${it.reviewCount}件)`:'レビューなし';
+  const rate=it.affiliateRate?` / 報酬${it.affiliateRate}%`:'';
+  return `<div class="card">
+    <div class="imgwrap">${rank}${img?`<img src="${esc(img)}" loading="lazy">`:''}</div>
+    <div class="body">
+      <div class="iname">${esc(it.itemName)}</div>
+      <div class="price">${yen(it.itemPrice)}</div>
+      <div class="meta">${esc(it.shopName||'')}<br>${rev}${rate}</div>
+      <div class="actions">
+        <button class="btn sm" onclick="window.open(itemCache[${idx}].affiliateUrl||itemCache[${idx}].itemUrl)">開く</button>
+        <button class="btn sm ghost" onclick="copyText(itemCache[${idx}].affiliateUrl||itemCache[${idx}].itemUrl)">リンク</button>
+        <button class="btn sm ghost" onclick="saveItem(${idx})">＋ネタ帳</button>
+        <button class="btn sm ghost" onclick="draftFrom(${idx})">紹介文</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderItems(items,grid,withRank){
+  grid.innerHTML=items.map((it,i)=>itemCard(it,{rank:withRank?(it.rank||i+1):0})).join('');
+}
+
+/* ---------- ランキングタブ ---------- */
+let curGenre='';
+function buildGenreChips(){
+  $('#genreChips').innerHTML=GENRES.map(([n,g])=>`<button class="chip${g===curGenre?' active':''}" onclick="loadRanking('${g}')">${n}</button>`).join('');
+  $('#searchGenre').innerHTML='<option value="">ジャンル指定なし</option>'+GENRES.slice(1).map(([n,g])=>`<option value="${g}">${n}</option>`).join('');
+}
+async function loadRanking(genreId){
+  curGenre=genreId;buildGenreChips();
+  const st=$('#rankingStatus');st.className='status';st.textContent='読み込み中…';
+  $('#rankingGrid').innerHTML='';
+  try{
+    const p={};if(genreId)p.genreId=genreId;
+    const d=await rkCall('IchibaItem/Ranking/20220601',p);
+    renderItems(d.Items||[],$('#rankingGrid'),true);
+    st.textContent=(d.title||'ランキング')+'(毎日更新)';
+  }catch(e){st.className='status err';st.textContent='エラー: '+e.message}
+}
+
+/* ---------- 検索タブ ---------- */
+async function doSearch(){
+  const kw=$('#searchKw').value.trim();
+  if(!kw)return toast('キーワードを入力してください');
+  const st=$('#searchStatus');st.className='status';st.textContent='検索中…';
+  $('#searchGrid').innerHTML='';
+  try{
+    const p={keyword:kw,hits:30,sort:$('#searchSort').value};
+    const g=$('#searchGenre').value;if(g)p.genreId=g;
+    const d=await rkCall('IchibaItem/Search/20220601',p);
+    renderItems(d.Items||[],$('#searchGrid'),false);
+    st.textContent=`${d.count||0}件ヒット(上位30件を表示)`;
+    if(!(d.Items||[]).length)st.textContent='見つかりませんでした。キーワードを減らしてみてください。';
+  }catch(e){st.className='status err';st.textContent='エラー: '+e.message}
+}
+
+/* ---------- 類似検索 ---------- */
+function cleanKeyword(s){
+  return s
+    .replace(/【[^】]*】|\[[^\]]*\]|\([^)]*\)|([^)]*)/g,' ')
+    .replace(/送料無料|ポイント\S*|クーポン\S*|楽天\S*|公式|正規品|あす楽|翌日発送|即納|SALE|セール|割引|OFF|限定|新色|新作|人気|激安|№?1|ランキング\S*|★|☆|◆|■|♪/gi,' ')
+    .replace(/[\/|,、。!!??]/g,' ')
+    .replace(/\s+/g,' ').trim()
+    .split(' ').slice(0,6).join(' ');
+}
+async function doSimilar(){
+  const raw=$('#simKw').value.trim();
+  if(!raw)return toast('商品名を入力してください');
+  const kw=cleanKeyword(raw)||raw;
+  const st=$('#simStatus');st.className='status';st.textContent=`「${kw}」で楽天を検索中…`;
+  $('#simGrid').innerHTML='';
+  try{
+    const d=await rkCall('IchibaItem/Search/20220601',{keyword:kw,hits:20,sort:'standard'});
+    let items=d.Items||[];
+    if(!items.length){
+      const kw2=kw.split(' ').slice(0,3).join(' ');
+      const d2=await rkCall('IchibaItem/Search/20220601',{keyword:kw2,hits:20,sort:'standard'});
+      items=d2.Items||[];
+      st.textContent=`「${kw}」は0件 →「${kw2}」で再検索: ${items.length?d2.count+'件ヒット':'見つかりませんでした'}`;
+    }else{
+      st.textContent=`検索ワード「${kw}」: ${d.count}件ヒット(人気順・上位20件)`;
+    }
+    renderItems(items,$('#simGrid'),false);
+  }catch(e){st.className='status err';st.textContent='エラー: '+e.message}
+}
+function similarSearch(kw){showTab('other');$('#simKw').value=kw;doSimilar();window.scrollTo({top:0})}
+
+/* ---------- ネタ帳 ---------- */
+function saveItem(idx){
+  const it=itemCache[idx];
+  saved.unshift({name:it.itemName,price:it.itemPrice,url:it.affiliateUrl||it.itemUrl,img:(it.mediumImageUrls&&it.mediumImageUrls[0])||'',shop:it.shopName||'',ts:Date.now()});
+  store.set('saved',saved);renderSaved();toast('ネタ帳に保存しました');
+}
+function removeSaved(i){saved.splice(i,1);store.set('saved',saved);renderSaved()}
+function renderSaved(){
+  const g=$('#savedGrid');
+  $('#savedEmpty').style.display=saved.length?'none':'block';
+  g.innerHTML=saved.map((s,i)=>`<div class="card">
+    <div class="imgwrap">${s.img?`<img src="${esc(s.img.replace('_ex=128x128','_ex=400x400'))}" loading="lazy">`:''}</div>
+    <div class="body">
+      <div class="iname">${esc(s.name)}</div>
+      <div class="price">${yen(s.price)}</div>
+      <div class="meta">${esc(s.shop)} / ${new Date(s.ts).toLocaleDateString('ja-JP')}保存</div>
+      <div class="actions">
+        <button class="btn sm" onclick="window.open('${esc(s.url)}')">開く</button>
+        <button class="btn sm ghost" onclick="copyText(saved[${i}].url)">リンク</button>
+        <button class="btn sm ghost" onclick="draftFromSaved(${i})">紹介文</button>
+        <button class="btn sm ghost" onclick="removeSaved(${i})">削除</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+/* ---------- 紹介文メーカー ---------- */
+function draftFrom(idx){const it=itemCache[idx];fillDraft(it.itemName,it.itemPrice,it.affiliateUrl||it.itemUrl)}
+function draftFromSaved(i){const s=saved[i];fillDraft(s.name,s.price,s.url)}
+function fillDraft(name,price,url){
+  $('#d_name').value=cleanKeyword(name).slice(0,40)||name.slice(0,40);
+  $('#d_price').value=price;
+  $('#d_url').value=url;
+  showTab('draft');window.scrollTo({top:0});
+  toast('商品情報をセットしました。ポイントを追記して生成!');
+}
+function xLen(t){
+  let n=0;
+  for(const part of t.split(/(https?:\/\/\S+)/)){
+    if(/^https?:\/\//.test(part)){n+=23;continue}
+    for(const ch of part){n+=(ch.codePointAt(0)<=0x7f||/[｡-ﾟ]/.test(ch))?1:2}
+  }
+  return n;
+}
+function genPosts(){
+  const name=$('#d_name').value.trim();
+  const cat=$('#d_cat').value.trim()||'アイテム';
+  const priceRaw=$('#d_price').value.replace(/[^\d]/g,'');
+  const price=priceRaw?yen(priceRaw):'';
+  const points=$('#d_points').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+  const url=$('#d_url').value.trim();
+  const tags=$('#d_tags').value.trim();
+  if(!name)return toast('商品名を入力してください');
+  const pl=points.map(p=>'・'+p).join('\n');
+  const p1=points[0]||'';
+  const posts=[
+    ['発見型(バズ狙い)',`これ知らなかったの損してた…😳\n\n${name}\n${pl?pl+'\n':''}\n${price?price+'\n':''}\n▼詳細はこちら\n${url}\n\n${tags}`],
+    ['共感型',`${cat}選びで失敗したくない人へ。\n\n「${name}」\n${pl?pl+'\n':''}\n${price?'これで'+price+'はアリ。\n':''}${url}\n\n${tags}`],
+    ['人気実績型',`楽天で人気の${cat}がこちら✨\n\n${name}\n${pl?pl+'\n':''}\n${price?'💰'+price+'\n':''}▼チェック\n${url}\n\n${tags}`],
+    ['質問・呼びかけ型',`いい感じの${cat}探してる人いない?\n\n${p1?'これ、'+p1+'。\n\n':''}${name}${price?' / '+price:''}\n${url}\n\n${tags}`],
+    ['シンプル情報型',`【${cat}】\n${name}\n\n${pl?pl+'\n\n':''}${price?price+'\n':''}${url}\n${tags}`]
+  ];
+  $('#postResults').innerHTML=posts.map(([label,txt],i)=>{
+    const len=xLen(txt);
+    return `<div class="postcard">
+      <b style="font-size:13px">${label}</b>
+      <textarea id="post${i}">${esc(txt)}</textarea>
+      <div class="postmeta">
+        <span class="${len>280?'over':''}">文字数: ${len} / 280 ${len>280?'⚠️オーバー(削ってください)':''}</span>
+        <button class="btn sm" onclick="copyText(document.getElementById('post${i}').value)">コピー</button>
+      </div>
+    </div>`;
+  }).join('');
+  toast('5パターン生成しました。編集もできます');
+}
+
+/* ---------- インフルエンサー ---------- */
+function addInf(){
+  const name=$('#if_name').value.trim();
+  if(!name)return toast('名前を入力してください');
+  influencers.push({
+    name,memo:$('#if_memo').value.trim(),
+    ig:$('#if_ig').value.trim().replace(/^@/,''),
+    x:$('#if_x').value.trim().replace(/^@/,''),
+    tt:$('#if_tt').value.trim().replace(/^@/,''),
+    yt:$('#if_yt').value.trim(),
+    th:$('#if_th').value.trim().replace(/^@/,''),
+    uploadsId:''
+  });
+  store.set('inf',influencers);
+  ['if_name','if_memo','if_ig','if_x','if_tt','if_yt','if_th'].forEach(id=>$('#'+id).value='');
+  renderInf();toast('追加しました');
+}
+function removeInf(i){if(confirm(influencers[i].name+' を削除しますか?')){influencers.splice(i,1);store.set('inf',influencers);renderInf()}}
+function renderInf(){
+  const el=$('#infList');
+  if(!influencers.length){el.innerHTML='<div class="empty">まだ登録がありません。チェックしたいインフルエンサーを追加しましょう。</div>';return}
+  el.innerHTML=influencers.map((f,i)=>{
+    const b=[];
+    if(f.ig)b.push(`<a class="snsbtn" href="https://www.instagram.com/${esc(f.ig)}/" target="_blank">📷 Instagram</a>`);
+    if(f.x)b.push(`<a class="snsbtn" href="https://x.com/${esc(f.x)}" target="_blank">𝕏 X</a>`);
+    if(f.tt)b.push(`<a class="snsbtn" href="https://www.tiktok.com/@${esc(f.tt)}" target="_blank">🎵 TikTok</a>`);
+    if(f.th)b.push(`<a class="snsbtn" href="https://www.threads.net/@${esc(f.th)}" target="_blank">🧵 Threads</a>`);
+    if(f.yt)b.push(`<button class="snsbtn" onclick="loadVideos(${i})">▶️ YouTube最新動画</button>`);
+    return `<div class="infcard">
+      <div class="infhead">
+        <span class="nm">${esc(f.name)}</span>
+        <span class="memo">${esc(f.memo)}</span>
+        <button class="btn sm ghost" style="margin-left:auto" onclick="removeInf(${i})">削除</button>
+      </div>
+      <div class="snsbtns">${b.join('')||'<span class="help">SNS未登録</span>'}</div>
+      <div id="videos${i}"></div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- YouTube ---------- */
+async function yt(ep,params){
+  if(!cfg.ytKey)throw new Error('設定タブでYouTube APIキーを登録してください');
+  params.key=cfg.ytKey;
+  const r=await fetch('https://www.googleapis.com/youtube/v3/'+ep+'?'+new URLSearchParams(params));
+  const j=await r.json();
+  if(j.error)throw new Error(j.error.message);
+  return j;
+}
+async function getUploadsId(f){
+  if(f.uploadsId)return f.uploadsId;
+  let input=f.yt.trim(),channelId='',m;
+  if(m=input.match(/channel\/(UC[\w-]+)/))channelId=m[1];
+  else if(/^UC[\w-]{16,}$/.test(input))channelId=input;
+  if(channelId){
+    const j=await yt('channels',{part:'contentDetails',id:channelId});
+    if(!j.items||!j.items.length)throw new Error('チャンネルが見つかりません');
+    f.uploadsId=j.items[0].contentDetails.relatedPlaylists.uploads;
+  }else{
+    let handle=input;
+    if(m=input.match(/@([\w.\-]+)/))handle=m[1];
+    handle=handle.replace(/^@/,'');
+    const j=await yt('channels',{part:'contentDetails',forHandle:'@'+handle});
+    if(!j.items||!j.items.length)throw new Error('チャンネルが見つかりません(@ハンドルを確認してください)');
+    f.uploadsId=j.items[0].contentDetails.relatedPlaylists.uploads;
+  }
+  store.set('inf',influencers);
+  return f.uploadsId;
+}
+async function loadVideos(i){
+  const f=influencers[i];
+  const box=$('#videos'+i);
+  box.innerHTML='<div class="status">動画を取得中…</div>';
+  try{
+    const pid=await getUploadsId(f);
+    const j=await yt('playlistItems',{part:'snippet',playlistId:pid,maxResults:6});
+    box.innerHTML=(j.items||[]).map(v=>{
+      const s=v.snippet,vid=s.resourceId.videoId;
+      return `<div class="videorow">
+        <img src="${esc((s.thumbnails.medium||s.thumbnails.default||{}).url||'')}">
+        <div style="flex:1">
+          <div class="vt">${esc(s.title)}</div>
+          <div class="vd">${new Date(s.publishedAt).toLocaleDateString('ja-JP')}</div>
+          <button class="btn sm ghost" onclick="window.open('https://www.youtube.com/watch?v=${vid}')">動画を開く</button>
+          <button class="btn sm" onclick="extractProducts('${vid}',this)">🛍 紹介商品を抽出</button>
+          <button class="btn sm ghost" onclick="similarSearch(cleanKeyword(${esc(JSON.stringify(s.title))}))">タイトルで楽天検索</button>
+          <div class="candtarget"></div>
+        </div>
+      </div>`;
+    }).join('')||'<div class="empty">動画が見つかりません</div>';
+  }catch(e){box.innerHTML='<div class="status err">エラー: '+esc(e.message)+'</div>'}
+}
+function siteOf(u){
+  if(/rakuten|r10\.to/.test(u))return['楽天','rk'];
+  if(/amazon|amzn/.test(u))return['Amazon',''];
+  if(/zozo/.test(u))return['ZOZO',''];
+  if(/qoo10/.test(u))return['Qoo10',''];
+  if(/lin\.ee|instagram|tiktok|twitter|x\.com|youtu/.test(u))return['SNS',''];
+  return['リンク',''];
+}
+async function extractProducts(vid,btn){
+  const target=btn.parentElement.querySelector('.candtarget');
+  target.innerHTML='<div class="status">概要欄を解析中…</div>';
+  try{
+    const j=await yt('videos',{part:'snippet',id:vid});
+    if(!j.items||!j.items.length)throw new Error('動画情報を取得できません');
+    const desc=j.items[0].snippet.description||'';
+    const lines=desc.split('\n');
+    const urlRe=/https?:\/\/[^\s<>"']+/g;
+    const cands=[];
+    lines.forEach((line,li)=>{
+      const urls=line.match(urlRe)||[];
+      if(!urls.length)return;
+      let label=line.replace(urlRe,'').replace(/[▼▶►→◆■●・::|/]/g,' ').trim();
+      if(!label){
+        for(let k=li-1;k>=0;k--){
+          const t=lines[k].trim();
+          if(t&&!/https?:\/\//.test(t)){label=t.replace(/[▼▶►→◆■●・::|]/g,' ').trim();break}
+        }
+      }
+      urls.forEach(u=>{
+        const[sname,scls]=siteOf(u);
+        if(sname==='SNS')return;
+        cands.push({label:label||'(名称不明)',url:u,sname,scls});
+      });
+    });
+    if(!cands.length){
+      target.innerHTML='<div class="candbox"><div class="help">概要欄に商品リンクが見つかりませんでした。動画タイトルや目視で確認した商品名で「他サイト発掘」タブの類似検索をお試しください。</div></div>';
+      return;
+    }
+    target.innerHTML='<div class="candbox"><b style="font-size:12.5px">概要欄から'+cands.length+'件のリンクを検出:</b>'+
+      cands.map(c=>`<div class="candrow">
+        <span class="sitetag ${c.scls}">${c.sname}</span>
+        <span style="flex:1;min-width:150px">${esc(c.label.slice(0,60))}</span>
+        <button class="btn sm ghost" onclick="window.open(${esc(JSON.stringify(c.url))})">元リンク</button>
+        <button class="btn sm" onclick="similarSearch(cleanKeyword(${esc(JSON.stringify(c.label))}))">楽天で探す</button>
+      </div>`).join('')+'</div>';
+  }catch(e){target.innerHTML='<div class="status err">エラー: '+esc(e.message)+'</div>'}
+}
+
+/* ---------- 設定 ---------- */
+function connTest(){
+  const a=$('#cfg_appId').value.trim(),k=$('#cfg_accessKey').value.trim();
+  if(!a||!k)return toast('アプリケーションIDとアクセスキーを入力してください');
+  window.open(RK+'IchibaItem/Search/20220601?format=json&hits=1&keyword='+encodeURIComponent('テスト')+'&applicationId='+encodeURIComponent(a)+'&accessKey='+encodeURIComponent(k));
+}
+function saveCfg(){
+  cfg={appId:$('#cfg_appId').value.trim(),accessKey:$('#cfg_accessKey').value.trim(),affId:$('#cfg_affId').value.trim(),ytKey:$('#cfg_ytKey').value.trim()};
+  store.set('cfg',cfg);
+  $('#apiBanner').style.display=(cfg.appId&&cfg.accessKey)?'none':'block';
+  toast('保存しました');
+  if(cfg.appId&&cfg.accessKey)loadRanking(curGenre);
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({cfg,influencers,saved},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='research-hq-backup.json';a.click();
+}
+function importData(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const d=JSON.parse(fr.result);
+      if(d.cfg)cfg=d.cfg;if(d.influencers)influencers=d.influencers;if(d.saved)saved=d.saved;
+      store.set('cfg',cfg);store.set('inf',influencers);store.set('saved',saved);
+      init();toast('読み込みました');
+    }catch(e){toast('読み込みに失敗しました')}
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- 初期化 ---------- */
+function init(){
+  $('#cfg_appId').value=cfg.appId;$('#cfg_accessKey').value=cfg.accessKey||'';$('#cfg_affId').value=cfg.affId;$('#cfg_ytKey').value=cfg.ytKey;
+  $('#apiBanner').style.display=(cfg.appId&&cfg.accessKey)?'none':'block';
+  buildGenreChips();renderInf();renderSaved();
+  if(cfg.appId&&cfg.accessKey)loadRanking('');
+}
+init();
+</script>
+</body>
+</html>
