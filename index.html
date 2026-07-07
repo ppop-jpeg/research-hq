@@ -216,15 +216,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid #e9b8b8}
       <label style="width:340px">YouTube APIキー(YouTube機能を使う場合)<input type="password" id="cfg_ytKey" placeholder="AIza..."></label>
     </div>
     <button class="btn" onclick="saveCfg()">保存</button>
-    <button class="btn ghost" onclick="connTest()">🔍 接続テスト</button>
-    <h3>接続テストの見方</h3>
-    <p class="help">
-      「接続テスト」を押すと新しいタブで楽天APIの生の応答が表示されます。<br>
-      ・商品データ(itemNameなど)が表示された → 認証OK。それでもツールが動かない場合はその旨を報告してください。<br>
-      ・<b>CLIENT_IP_NOT_ALLOWED</b> → IPアドレスが未登録。<a href="https://ifconfig.me" target="_blank">ifconfig.me</a>と<a href="https://ipv4.icanhazip.com" target="_blank">ipv4.icanhazip.com</a>の<b>両方</b>を開き、表示されたアドレスを両方とも楽天のアプリ設定「許可されたIPアドレス」に追加(回線によってIPv6で接続されるため両方必要な場合があります)。<br>
-      ・<b>REFERRER</b>を含むエラー → アプリタイプが「Webアプリケーション」になっています。「API/バックエンドサービス」タイプで登録し直してください。<br>
-      ・<b>applicationId/accessKey関連のエラー</b> → IDまたはキーのコピーミス。前後の空白に注意。
-    </p>
+    <button class="btn ghost" onclick="connTest2()">🔍 接続診断</button>
+    <pre id="connTestResult" style="white-space:pre-wrap;background:#faf8f4;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;display:none"></pre>
     <h3>取得方法(2026年新仕様)</h3>
     <p class="help">
       <b>楽天アプリケーションID + アクセスキー</b>:<a href="https://webservice.rakuten.co.jp/app/list" target="_blank">楽天ウェブサービスのアプリ一覧</a>→新規登録。重要な設定は3つ:
@@ -644,10 +637,25 @@ async function extractProducts(vid,btn){
 }
 
 /* ---------- 設定 ---------- */
-function connTest(){
+async function connTest2(){
+  const el=$('#connTestResult');el.style.display='block';
+  const lines=[];
+  lines.push('■ このページの場所: '+(location.protocol==='file:'?'ローカルファイル(file://) ← ✖ Webアプリタイプではローカルから動きません。github.ioのURLで開いてください':location.origin+' ← 楽天のAllowed domainsにこのドメイン('+location.hostname+')が登録されている必要があります'));
   const a=$('#cfg_appId').value.trim(),k=$('#cfg_accessKey').value.trim();
-  if(!a||!k)return toast('アプリケーションIDとアクセスキーを入力してください');
-  window.open(RK+'IchibaItem/Search/20220601?format=json&hits=1&keyword='+encodeURIComponent('テスト')+'&applicationId='+encodeURIComponent(a)+'&accessKey='+encodeURIComponent(k));
+  if(!a||!k){lines.push('■ ✖ アプリケーションIDとアクセスキーを入力してください');el.textContent=lines.join('\n');return}
+  lines.push('■ ID/キー: 入力あり(ID末尾…'+a.slice(-4)+' / キー末尾…'+k.slice(-4)+')');
+  el.textContent=lines.join('\n')+'\n■ 楽天APIに接続中…';
+  const url=RK+'IchibaItem/Search/20220601?format=json&hits=1&keyword=test&applicationId='+encodeURIComponent(a)+'&accessKey='+encodeURIComponent(k);
+  try{
+    const r=await fetch(url);
+    const t=await r.text();
+    if(r.ok&&t.includes('itemName')){lines.push('■ ✅ 接続成功!ツールは正常に使えます')}
+    else{lines.push('■ ✖ 楽天からエラー応答 (HTTP '+r.status+'):\n'+t.slice(0,500))}
+  }catch(e){
+    lines.push('■ ✖ ブラウザが通信をブロックしました('+e.message+')');
+    lines.push('  考えられる原因: ①楽天のアプリ設定「許可されたWebサイト」が「'+location.hostname+'」と一致していない(https://やパスは書かない) ②設定変更が未反映(数分待つ) ③アプリ編集後にアクセスキーが再発行されて古いキーを使っている(アプリ一覧でキーを再確認) ④アプリタイプがWebアプリケーションになっていない');
+  }
+  el.textContent=lines.join('\n');
 }
 function saveCfg(){
   cfg={appId:$('#cfg_appId').value.trim(),accessKey:$('#cfg_accessKey').value.trim(),affId:$('#cfg_affId').value.trim(),ytKey:$('#cfg_ytKey').value.trim()};
