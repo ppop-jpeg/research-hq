@@ -283,8 +283,11 @@ function jsonp(url){
   });
 }
 
-/* ---------- 楽天API(2026年新仕様: openapi.rakuten.co.jp + accessKey必須) ---------- */
-const RK='https://openapi.rakuten.co.jp/ichibams/api/';
+/* ---------- 楽天API(2026年新仕様: openapi.rakuten.co.jp + accessKey必須) ----------
+   サービスごとにパスが異なる: 商品検索=ichibams / ランキング=ichibaranking */
+const RK_BASE='https://openapi.rakuten.co.jp/';
+const RK=RK_BASE+'ichibams/api/';
+const RK_RANKING=RK_BASE+'ichibaranking/api/';
 function rkQuery(p){
   p.applicationId=cfg.appId;
   p.accessKey=cfg.accessKey;
@@ -299,10 +302,10 @@ function rkErrMsg(m){
   if(m.includes('applicationId')||m.includes('access'))return m+' → 設定タブのアプリケーションIDとアクセスキーが正しいか確認してください(両方必須です)。';
   return m;
 }
-async function rkCall(endpoint,params){
+async function rkCall(endpoint,params,base){
   if(!cfg.appId)throw new Error('設定タブで楽天アプリケーションIDを登録してください');
   if(!cfg.accessKey)throw new Error('設定タブで「アクセスキー」も登録してください(2026年の楽天API新仕様で必須になりました。アプリIDと一緒に発行されています)');
-  const url=RK+endpoint+'?'+rkQuery(params);
+  const url=(base||RK)+endpoint+'?'+rkQuery(params);
   let d;
   try{
     const r=await fetch(url);
@@ -367,7 +370,7 @@ async function loadRanking(genreId){
   $('#rankingGrid').innerHTML='';
   try{
     const p={};if(genreId)p.genreId=genreId;
-    const d=await rkCall('IchibaItem/Ranking/20220601',p);
+    const d=await rkCall('IchibaItem/Ranking/20220601',p,RK_RANKING);
     renderItems(d.Items||[],$('#rankingGrid'),true);
     st.textContent=(d.title||'ランキング')+'(毎日更新)';
   }catch(e){st.className='status err';st.textContent='エラー: '+e.message}
